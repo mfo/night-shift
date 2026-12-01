@@ -31,15 +31,18 @@ fi
 
 echo "==> Installation du hook post-checkout dans $worktree_path"
 
-# Créer le répertoire .githooks
-mkdir -p "$worktree_path/.githooks"
-
-# Copier le hook
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cp "$script_dir/post-checkout" "$worktree_path/.githooks/"
+cd "$worktree_path"
 
-# Rendre exécutable
-chmod +x "$worktree_path/.githooks/post-checkout"
+# Pas de core.hooksPath : lefthook refuse de s'installer s'il est défini, et
+# git lirait alors des hooks qui ne passent pas par lefthook.
+git config --unset-all --local core.hooksPath || true
+
+# .git/hooks est partagé par tous les worktrees : un seul post-checkout suffit.
+hooks_dir="$(git rev-parse --path-format=absolute --git-common-dir)/hooks"
+mkdir -p "$hooks_dir"
+cp "$script_dir/post-checkout" "$hooks_dir/post-checkout"
+chmod +x "$hooks_dir/post-checkout"
 
 # Déposer lefthook.yml : c'est ici que night-shift pousse sa config vers le
 # repo cible. Le post-checkout ne fait ensuite que la recopier du repo principal
@@ -48,9 +51,8 @@ chmod +x "$worktree_path/.githooks/post-checkout"
 # night-shift (la source de vérité), puis relancer ce script.
 cp "$script_dir/../../lefthook.yml" "$worktree_path/lefthook.yml"
 
-# Configurer git pour utiliser .githooks
-cd "$worktree_path"
-git config core.hooksPath .githooks
+# N'installe que les hooks déclarés dans lefthook.yml : post-checkout reste.
+lefthook install
 
 echo "✓ Hook installé avec succès!"
 echo ""

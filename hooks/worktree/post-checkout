@@ -5,8 +5,7 @@
 # Il crée une base de données PostgreSQL unique pour chaque worktree, permettant
 # d'isoler complètement les environnements de test.
 #
-# Installation: Copier ce fichier dans .githooks/post-checkout du worktree
-# Activation: chmod +x .githooks/post-checkout
+# Installation: hooks/worktree/install.sh <repo> (copie dans .git/hooks/)
 
 set -e
 

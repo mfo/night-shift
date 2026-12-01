@@ -42,20 +42,12 @@ git worktree add -b poc-haml ../demarche.numerique.gouv.fr-poc-haml main
 ### 2. Installer le hook dans le worktree
 
 ```bash
-cd ../demarche.numerique.gouv.fr-poc-haml
-
-# Créer le répertoire des hooks
-mkdir -p .githooks
-
-# Copier le hook
-cp /path/to/night-shift/hooks/worktree/post-checkout .githooks/
-
-# Rendre exécutable
-chmod +x .githooks/post-checkout
-
-# Configurer git pour utiliser .githooks
-git config core.hooksPath .githooks
+/path/to/night-shift/hooks/worktree/install.sh ../demarche.numerique.gouv.fr-poc-haml
 ```
+
+Le script copie `post-checkout` dans `.git/hooks/` (partagé par tous les
+worktrees), dépose `lefthook.yml` et lance `lefthook install`. Ne pas définir
+`core.hooksPath` : lefthook refuse alors de s'installer.
 
 ### 3. Tester
 
@@ -129,13 +121,13 @@ psql -U tps_test -h localhost -l
 
 ```bash
 # Vérifier que le hook est exécutable
-ls -la .githooks/post-checkout
+ls -la .git/hooks/post-checkout
 
-# Vérifier la config git
+# Doit ne rien renvoyer
 git config core.hooksPath
 
 # Forcer l'exécution manuelle
-.githooks/post-checkout prev_head new_head 1
+.git/hooks/post-checkout prev_head new_head 1
 ```
 
 ### La DB ne se crée pas
