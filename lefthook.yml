@@ -21,6 +21,11 @@ output:
 pre-commit:
   parallel: true
   jobs:
+    # Refuse le commit si un credential est stagé. Faux positif : annoter la
+    # ligne `gitleaks:allow`.
+    - name: gitleaks
+      run: gitleaks git --staged --redact --verbose --no-banner
+
     # Piped : `rubocop -A` réécrit les fichiers, la passe de vérification doit
     # les lire après.
     - name: ruby
