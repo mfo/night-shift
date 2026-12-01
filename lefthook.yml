@@ -73,14 +73,9 @@ pre-commit:
       glob: "config/locales/**/*.{yml,yaml}"
       stage_fixed: true
 
-    - name: eslint
-      run: bun eslint --fix {staged_files}
-      glob: "*.{ts,tsx,js,jsx}"
-      stage_fixed: true
-
-    - name: prettier
-      run: bun prettier --write {staged_files}
-      # Pas de `**/` : lefthook l'interprete comme "au moins un sous-repertoire",
-      # or l'arbo est plate. `*` traverse deja les separateurs.
-      glob: "app/assets/stylesheets/*.{css,scss}"
+    # Vite+ (Oxfmt + Oxlint) a remplacé eslint et prettier : même commande
+    # que `bun lint:js:fix`, limitée aux fichiers stagés.
+    - name: vp
+      run: bunx --bun vp check --fix --no-error-on-unmatched-pattern {staged_files}
+      glob: "*.{ts,tsx,js,jsx,css,scss}"
       stage_fixed: true
