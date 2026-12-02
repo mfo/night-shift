@@ -22,9 +22,12 @@ pre-commit:
   parallel: true
   jobs:
     # Refuse le commit si un credential est stagé. Faux positif : annoter la
-    # ligne `gitleaks:allow`.
+    # ligne `gitleaks:allow`. Règles perso (motifs git-secrets, qui sont des
+    # secrets) hors dépôt, dans ~/.config/gitleaks/gitleaks.toml si présent.
     - name: gitleaks
-      run: gitleaks git --staged --redact --verbose --no-banner
+      run: |
+        cfg="$HOME/.config/gitleaks/gitleaks.toml"
+        gitleaks git --staged --redact --verbose --no-banner $([ -f "$cfg" ] && echo --config "$cfg")
 
     # Piped : `rubocop -A` réécrit les fichiers, la passe de vérification doit
     # les lire après.
